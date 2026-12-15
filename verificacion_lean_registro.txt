@@ -1,0 +1,22 @@
+=== MILO — Registro de verificación Lean 4.36.0 + Mathlib ===
+Paquete: 27_Teorema_1755_Cruce_Multiplicativo_Proyecciones_Firmadas
+Teorema: #1755 (cruce, Sección 8.197)
+Toolchain: leanprover/lean4:v4.36.0 | Mathlib: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Modo: compilación en serie (LEAN_NUM_THREADS=1, -j 1)
+
+--- Salida 1: Teorema1755CruceMultiplicativo.lean ---
+'CuadradosMagicos3x3.Teorema1755.cruce' depends on axioms: [propext]
+EXIT_CODE_PURO: 0
+
+--- Salida 2: Teorema1755CruceMultiplicativoVerificado.lean ---
+'CuadradosMagicos3x3.Teorema1755.cruce_generalizado_escalar_1755' depends on axioms: [propext]
+'CuadradosMagicos3x3.Teorema1755.puente_proyecciones_firmadas_1755' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.necesidad_hipotesis_cruce_1755' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.testigos_aritmeticos_cruce_1755' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.teorema_maestro_1755_cruce_multiplicativo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_VERIFICADO: 0
+LEAN_ACTIVOS: 0

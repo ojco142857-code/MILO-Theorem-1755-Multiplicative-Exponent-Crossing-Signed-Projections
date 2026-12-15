@@ -1,0 +1,20 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB — TEOREMA #1755 (MILO)
+================================================================
+Carpeta: 27_Teorema_1755_Cruce_Multiplicativo_Proyecciones_Firmadas
+Declaración principal: CuadradosMagicos3x3.Teorema1755.cruce
+Fuente interna: FORMAL_N3/Firmada_8_197.lean (L36-L43)
+EXIT_CODE_PURO: 0
+EXIT_CODE_VERIFICADO: 0
+SORRY: 0 | SORRY_AX: 0 | NATIVE_DECIDE: 0 | LEAN_ACTIVOS: 0
+
+Axiomas (#print axioms):
+'CuadradosMagicos3x3.Teorema1755.cruce' depends on axioms: [propext]
+'CuadradosMagicos3x3.Teorema1755.cruce_generalizado_escalar_1755' depends on axioms: [propext]
+'CuadradosMagicos3x3.Teorema1755.puente_proyecciones_firmadas_1755' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.necesidad_hipotesis_cruce_1755' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.testigos_aritmeticos_cruce_1755' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Teorema1755.teorema_maestro_1755_cruce_multiplicativo' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

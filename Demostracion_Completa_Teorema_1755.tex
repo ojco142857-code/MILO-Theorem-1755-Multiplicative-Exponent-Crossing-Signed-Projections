@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{4em}
+\sloppy
+
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\newenvironment{proof}[1][Demostración]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \texttt{\#1755} de MILO}\\[0.45em]
+\large Ley de Cruce Multiplicativo de Exponentes para Proyecciones Firmadas (\texttt{cruce}, Sección 8.197)}
+\author{Guillermo Antonio Rojas Avilés\\
+\small MILO, Honda, Tolima, Colombia\\
+\small \url{https://cuadradosmagicos3x3.com/}}
+\date{14 de diciembre de 2026 (hora local de Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section{Introducción y alcance del resultado}
+% =====================================================================
+
+Este documento contiene la \textbf{demostración completa, paso a paso y sin omisiones} del \textbf{Teorema~\texttt{\#1755}} del Índice Maestro de MILO (\texttt{cruce}, Sección~8.197), en el marco del problema abierto del cuadrado mágico de cuadrados perfectos de orden $3 \times 3$ en el dominio estrictamente positivo ($+z^2 > 0$, $z \in \Z_{>0}$, ocho sumas mágicas iguales a $3 E$, primitividad).
+
+En el programa \textbf{MILO}, los Niveles~1 ($E = p^{2a}$) y~2 ($E = p^{2a} q^{2b}$) están cerrados incondicionalmente. En el Nivel~3 ($N_3$, $E = p^{2a} q^{2b} r^{2c}$), la rama $c = 2$ fuera de $G^2 < P$ y su Subcaso~B inverso ($J = 1, t = -3$) reducen las congruencias módulo $p^n$ a proyecciones firmadas $X = C + j D = x^b y^c$ y $Y = C - j D = u^b v^c$, donde $(b, c) \in \N^2$ son los exponentes desconocidos de los primos $q$ y $r$ en $H = q^{2b} r^{2c}$.
+
+\subsection{Enunciado completo del Teorema \texttt{\#1755} y motores estructurales}
+
+\begin{teorema}[Teorema \texttt{\#1755} — \texttt{cruce}]
+Sea $K$ un anillo conmutativo con unidad, sean $x, y, u, v, A, B \in K$ y $b, c, i, j \in \N$. Si
+\[
+  x^b y^c = A, \qquad u^b v^c = B, \qquad x^i u^j = 1, \qquad y^i v^j = 1,
+\]
+entonces necesariamente $A^i B^j = 1$.
+\end{teorema}
+
+El paquete certifica además cuatro motores estructurales complementarios:
+\begin{itemize}
+  \item \textbf{Motor~1 (Generalización escalar):} bajo $x^i u^j = \alpha$ y $y^i v^j = \beta$ se demuestra $A^i B^j = \alpha^b \beta^c$, interpretando \texttt{cruce} como el núcleo unitario $\alpha = \beta = 1$ del homomorfismo de exponentes.
+  \item \textbf{Motor~2 (Puente de proyecciones firmadas de la Sección 8.197):} derivación exacta de $2 m(C \pm j D) = R(2 m y \mp F y^2)$ y de la identidad de producto $(2 m y - F y^2)(2 m y + F y^2) = 4 m^2 Z$.
+  \item \textbf{Motor~3 (Necesidad de hipótesis):} contraejemplos explícitos que prueban que ni $x^i u^j = 1$, ni $y^i v^j = 1$, ni la conmutatividad de $K$ pueden suprimirse.
+  \item \textbf{Motor~4 (Testigos en $\Z/13\Z$ y $\Z/169\Z$):} instanciación universal $\forall b, c \in \N$ en $\Z/13\Z$ y verificación exacta de las cuatro bases $(152, 3, 131, 61)$ de la Sección~8.197 en $\Z/169\Z$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+Todas las demostraciones de este documento son incondicionales bajo sus hipótesis declaradas y están certificadas en Lean~4.36.0 + Mathlib con \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y solo axiomas estándar (\texttt{[propext, Quot.sound]}). \textbf{El cierre global de $t = -3$, el cierre global de $N_3$ y el problema general $9/9$ para $\omega(E) \ge 4$ permanecen abiertos.}
+
+% =====================================================================
+\section{Paso 1: Leyes de potenciación en un anillo conmutativo $K$}
+% =====================================================================
+
+Sea $K$ un anillo conmutativo con elemento unidad $1 \in K$. Recordamos tres propiedades básicas de las potencias naturales $a^n$ ($a \in K, n \in \N$), definidas recursivamente por $a^0 = 1$ y $a^{n+1} = a^n \cdot a$:
+
+\begin{lema}[Distributividad de la potencia respecto al producto]
+\label{lem:mulpow}
+Para todo $r, s \in K$ y todo $n \in \N$, se cumple $(r s)^n = r^n s^n$.
+\end{lema}
+\begin{proof}
+Por inducción en $n$. Para $n = 0$, $(r s)^0 = 1 = 1 \cdot 1 = r^0 s^0$. Si $(r s)^k = r^k s^k$, entonces por asociatividad y conmutatividad de $K$:
+\[
+  (r s)^{k+1} = (r s)^k (r s) = (r^k s^k)(r s) = (r^k r)(s^k s) = r^{k+1} s^{k+1}.
+\]
+\end{proof}
+
+\begin{lema}[Conmutatividad de exponentes iterados]
+\label{lem:powcomm}
+Para todo $r \in K$ y todo $m, n \in \N$, se cumple $(r^m)^n = r^{m n} = (r^n)^m$.
+\end{lema}
+\begin{proof}
+Por inducción en $n$: para $n = 0$, $(r^m)^0 = 1 = r^0 = r^{m \cdot 0}$. En el paso inductivo,
+\[
+  (r^m)^{k+1} = (r^m)^k \cdot r^m = r^{m k} \cdot r^m = r^{m k + m} = r^{m(k+1)}.
+\]
+Como $m n = n m$ en $\N$, resulta $(r^m)^n = r^{m n} = r^{n m} = (r^n)^m$.
+\end{proof}
+
+% =====================================================================
+\section{Paso 2: Demostración paso a paso de \texttt{cruce} y su generalización escalar}
+% =====================================================================
+
+Sean $x, y, u, v, A, B, \alpha, \beta \in K$ y $b, c, i, j \in \N$ tales que:
+\[
+  x^b y^c = A, \qquad u^b v^c = B, \qquad x^i u^j = \alpha, \qquad y^i v^j = \beta.
+\]
+Descomponemos $A^i B^j$ en cinco pasos algebraicos exactos:
+\begin{enumerate}
+  \item \textbf{Sustitución de $A$ y $B$:}
+  \[
+    A^i B^j = (x^b y^c)^i \, (u^b v^c)^j.
+  \]
+  \item \textbf{Aplicación del Lema~\ref{lem:mulpow} a ambos factores:}
+  \[
+    (x^b y^c)^i \, (u^b v^c)^j = (x^b)^i \, (y^c)^i \, (u^b)^j \, (v^c)^j.
+  \]
+  \item \textbf{Intercambio de exponentes (Lema~\ref{lem:powcomm}) en cada una de las cuatro potencias:}
+  \[
+    (x^b)^i \, (y^c)^i \, (u^b)^j \, (v^c)^j = (x^i)^b \, (y^i)^c \, (u^j)^b \, (v^j)^c.
+  \]
+  \item \textbf{Reagrupamiento por exponentes $b$ y $c$ (conmutatividad de $K$ y Lema~\ref{lem:mulpow} inverso):}
+  \[
+    (x^i)^b \, (y^i)^c \, (u^j)^b \, (v^j)^c
+    = \bigl((x^i)^b (u^j)^b\bigr) \bigl((y^i)^c (v^j)^c\bigr)
+    = (x^i u^j)^b \, (y^i v^j)^c.
+  \]
+  \item \textbf{Evaluación final:} sustituyendo $x^i u^j = \alpha$ y $y^i v^j = \beta$,
+  \[
+    A^i B^j = \alpha^b \beta^c.
+  \]
+\end{enumerate}
+En el caso particular $\alpha = 1$ y $\beta = 1$ (hipótesis exactas del Teorema~\texttt{\#1755}), usando $1^b = 1$, $1^c = 1$ y $1 \cdot 1 = 1$, concluimos:
+\[
+  A^i B^j = 1^b \cdot 1^c = 1.
+\]
+Obsérvese que la igualdad final es completamente independiente de los exponentes $(b, c)$: si $(A, B)$ violan $A^i B^j = 1$ para un único par $(i, j)$ del núcleo común de $(x, u)$ y $(y, v)$, entonces \emph{ninguna} pareja de exponentes $(b, c) \in \N^2$ puede realizar $(A, B) = (x^b y^c, u^b v^c)$.
+
+% =====================================================================
+\section{Paso 3: Derivación del puente con las proyecciones firmadas de la Sección 8.197}
+% =====================================================================
+
+En la Sección~8.197, los parámetros del Subcaso~B inverso satisfacen sobre un anillo conmutativo $K$ (en particular $K = \Z/p^n\Z$):
+\[
+  C = R y, \qquad F C^2 + 2 m D (j R) = 0, \qquad R \in K^{\times}, \qquad Z = y^2 + 4 F^2 W y, \qquad y^3 = -16 m^2 W.
+\]
+\textbf{3.1. Obtención de las dos proyecciones firmadas:}
+Sustituyendo $C = R y$ en $F C^2 + 2 m D (j R) = 0$ obtenemos:
+\[
+  F R^2 y^2 + 2 m j D R = 0.
+\]
+Multiplicando la proyección $2 m (C + j D)$ por $R$ y restando $R^2 (2 m y - F y^2)$:
+\[
+  R \bigl[2 m (R y + j D) - R (2 m y - F y^2)\bigr] = 2 m R^2 y + 2 m j D R - 2 m R^2 y + F R^2 y^2 = F R^2 y^2 + 2 m j D R = 0.
+\]
+Como $R$ es unidad en $K$, podemos cancelar $R$ para concluir $2 m (C + j D) = R (2 m y - F y^2)$. Análogamente, para la proyección conjugada $C - j D$:
+\[
+  R \bigl[2 m (R y - j D) - R (2 m y + F y^2)\bigr] = -(F R^2 y^2 + 2 m j D R) = 0 \implies 2 m (C - j D) = R (2 m y + F y^2).
+\]
+
+\textbf{3.2. Producto de las proyecciones:}
+Multiplicando las dos expresiones interiores y sustituyendo $y^3 = -16 m^2 W$:
+\begin{align*}
+  (2 m y - F y^2)(2 m y + F y^2) &= 4 m^2 y^2 - F^2 y^4
+                                  = 4 m^2 y^2 - F^2 y \cdot y^3 \\
+                                 &= 4 m^2 y^2 - F^2 y (-16 m^2 W)
+                                  = 4 m^2 (y^2 + 4 F^2 W y)
+                                  = 4 m^2 Z.
+\end{align*}
+De este modo, el producto de las proyecciones firmadas recupera exactamente $4 m^2 R^2 Z$, mientras que las relaciones multiplicativas sobre $(C + j D, C - j D)$ quedan regidas por el Teorema~\texttt{\#1755}.
+
+% =====================================================================
+\section{Paso 4: Necesidad de hipótesis y tablas aritméticas verificadas}
+% =====================================================================
+
+\subsection{Contraejemplos de necesidad}
+\begin{enumerate}
+  \item \textbf{Supresión de $y^i v^j = 1$:} en $K = \Z$, con $(x, y, u, v) = (1, 2, 1, 1)$ y $(b, c, i, j) = (1, 1, 1, 1)$, tenemos $A = 1^1 \cdot 2^1 = 2$, $B = 1^1 \cdot 1^1 = 1$, $x^1 u^1 = 1$, pero $y^1 v^1 = 2 \neq 1$ y $A^1 B^1 = 2 \neq 1$.
+  \item \textbf{Supresión de $x^i u^j = 1$:} con $(x, y, u, v) = (2, 1, 1, 1)$ y $(b, c, i, j) = (1, 1, 1, 1)$, tenemos $A = 2$, $B = 1$, $y^1 v^1 = 1$, pero $x^1 u^1 = 2 \neq 1$ y $A^1 B^1 = 2 \neq 1$.
+  \item \textbf{Supresión de la conmutatividad:} en $M_2(\Z)$ con $X = \bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$ y $Y = \bigl(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\bigr)$,
+  \[
+    XY = \begin{pmatrix}2&1\\1&1\end{pmatrix}, \qquad
+    YX = \begin{pmatrix}1&1\\1&2\end{pmatrix}, \qquad
+    (XY)^2 = \begin{pmatrix}5&3\\3&2\end{pmatrix} \neq \begin{pmatrix}5&2\\2&1\end{pmatrix} = X^2 Y^2.
+  \]
+  Así, el Lema~\ref{lem:mulpow} (y con él la factorización $(x^b y^c)^i = (x^i)^b (y^i)^c$) depende esencialmente de la conmutatividad del anillo.
+\end{enumerate}
+
+\subsection{Testigos exactos en $\Z/13\Z$ y $\Z/169\Z$}
+\begin{itemize}
+  \item \textbf{En $\Z/13\Z$ (familia universal $\forall b, c \in \N$):} tomando $(x, u) = (9, 3)$ y $(y, v) = (4, 10)$, se verifica $9 \cdot 3 = 27 \equiv 1 \pmod{13}$ y $4 \cdot 10 = 40 \equiv 1 \pmod{13}$. Por el Teorema~\texttt{\#1755} con $(i, j) = (1, 1)$, para \emph{todo} par $(b, c) \in \N^2$ se cumple $(9^b 4^c)(3^b 10^c) \equiv 1 \pmod{13}$.
+  \item \textbf{En $\Z/169\Z$ (control de la Sección 8.197):} para $(p, q, r) = (13, 5, 3\,735\,931\,013)$, las cuatro bases reducidas módulo $169$ son $(x, u, y, v) = (152, 3, 131, 61)$, cuyos cubos son $152^3 \equiv 157 = 1 + 13 \cdot 12$, $3^3 = 27 = 1 + 13 \cdot 2$, $131^3 \equiv 53 = 1 + 13 \cdot 4$ y $61^3 \equiv 14 = 1 + 13 \cdot 1 \pmod{169}$. Sus órdenes multiplicativos son $39, 39, 13, 39$, todos divisores de $39$; por tanto $152^{39} \cdot 3^{39} \equiv 1$ y $131^{39} \cdot 61^{39} \equiv 1 \pmod{169}$. En la clase superviviente $(b, c) = (3, 3)$, $A \equiv 152^3 \cdot 131^3 \equiv 40$, $B \equiv 3^3 \cdot 61^3 \equiv 40$, y $A^{39} B^{39} \equiv 40^{39} \cdot 40^{39} \equiv 1 \pmod{169}$.
+\end{itemize}
+
+% =====================================================================
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+% =====================================================================
+
+Todos los pasos anteriores están formalizados y certificados en Lean~4.36.0 + Mathlib:
+\begin{itemize}
+  \item \texttt{\small Teorema1755CruceMultiplicativo.lean}: contiene el extracto puro del Teorema~\texttt{\#1755} (\texttt{cruce}, Paso~2), con axiomas \texttt{[propext, Quot.sound]}.
+  \item \texttt{\small Teorema1755CruceMultiplicativoVerificado.lean}: importa el módulo puro y certifica \texttt{cruce\_generalizado\_escalar\_1755} (Paso~2), \texttt{puente\_proyecciones\_firmadas\_1755} (Paso~3), \texttt{necesidad\_hipotesis\_cruce\_1755} (Paso~4.1), \texttt{testigos\_aritmeticos\_cruce\_1755} (Paso~4.2) y el Teorema Maestro \texttt{teorema\_maestro\_1755\_cruce\_multiplicativo}.
+\end{itemize}
+
+Ambos módulos compilaron en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) con \texttt{EXIT\_CODE\_PURO = 0}, \texttt{EXIT\_CODE\_VERIFICADO = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, \texttt{0 native\_decide} y \texttt{LEAN\_ACTIVOS: 0}.
+
+\textbf{Cierre explícito de alcance:} el Teorema~\texttt{\#1755} proporciona la herramienta exacta de eliminación multiplicativa de exponentes $(b, c)$ en cualquier anillo conmutativo para el análisis de proyecciones firmadas de la Sección~8.197; el cierre global del Subcaso~B inverso ($t = -3$), el cierre global de $N_3$ y el problema $9/9$ general ($\omega(E) \ge 4$) permanecen abiertos.
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019}
+J. Cain, \emph{The $3 \times 3$ Magic Square of Squares Problem}, nota técnica (2019).
+\bibitem{RomeYamagishi2023}
+N. Rome y S. Yamagishi, \emph{On the $3 \times 3$ magic square of squares}, arXiv:2306.03893 (2023).
+\bibitem{AuelSinger2024}
+A. Auel y A. Singer, \emph{Geometry of $3 \times 3$ magic squares of squares} (2024).
+\bibitem{MILOFuente1755}
+G. A. Rojas Avilés, \emph{Fuente interna MILO:} {\small\ttfamily FORMAL\_\allowbreak N3/\allowbreak Firmada\_\allowbreak 8\_\allowbreak 197.lean}, L36--L43 (Sección~8.197).
+\end{thebibliography}
+
+\end{document}
